@@ -69,17 +69,46 @@ const DEFAULT_CUISINES = [
   { name: "Desserts", emoji: "🍰" },
 ].map((c) => ({ ...c, showOnHome: true, showInOnboarding: ONBOARDING_CUISINES.includes(c.name) }));
 
+// Filters screen sections of the features (Taxonomy.group; "" = Amenities),
+// Figma Filter 1:15166 / Notion #05, in screen order.
+const FEATURE_GROUPS = ["Amenities", "Crowd", "Parking", "Payments", "Menus"];
+
 // Former server enum `restaurantFeatures` + the Ionicons map from the mobile
-// restaurant "More" tab.
+// restaurant "More" tab, then the Figma Filters sections (Notion #05). Design
+// chips that an older default already covers keep the older name, which
+// restaurants store ("Free Wi-Fi" = Wifi, "Offers Takeout" = Takeout,
+// "Takes Reservations" = Reservations, "Credit cards" = Accepts Credit Cards).
 const DEFAULT_FEATURES = [
-  { name: "Accepts Credit Cards", icon: "card-outline" },
-  { name: "Seating", icon: "people-outline" },
-  { name: "Reservations", icon: "calendar-outline" },
-  { name: "Takeout", icon: "bag-handle-outline" },
-  { name: "Delivery", icon: "bicycle-outline" },
-  { name: "Parking", icon: "car-outline" },
-  { name: "Wifi", icon: "wifi-outline" },
-  { name: "Outdoor Seating", icon: "sunny-outline" },
+  { name: "Accepts Credit Cards", icon: "card-outline", group: "Payments" },
+  { name: "Seating", icon: "people-outline", group: "Amenities" },
+  { name: "Reservations", icon: "calendar-outline", group: "Amenities" },
+  { name: "Takeout", icon: "bag-handle-outline", group: "Amenities" },
+  { name: "Delivery", icon: "bicycle-outline", group: "Amenities" },
+  { name: "Parking", icon: "car-outline", group: "Parking" },
+  { name: "Wifi", icon: "wifi-outline", group: "Amenities" },
+  { name: "Outdoor Seating", icon: "sunny-outline", group: "Amenities" },
+  ...[
+    "Restroom",
+    "Full Bar",
+    "Karaoke",
+    "Music: DJ",
+    "Live Music",
+    "Dogs Allowed",
+    "Open Sunday",
+    "Wheelchair Accessible",
+  ].map((name) => ({ name, group: "Amenities" })),
+  ...["College students", "Family-friendly", "Groups", "Good for kids"].map((name) => ({ name, group: "Crowd" })),
+  ...[
+    "Free parking garage",
+    "Free parking lot",
+    "Free street parking",
+    "Paid parking garage",
+    "Paid parking lot",
+    "Paid street parking",
+    "Valet parking",
+  ].map((name) => ({ name, group: "Parking" })),
+  ...["Cash-only", "Debit cards", "NFC mobile payments"].map((name) => ({ name, group: "Payments" })),
+  ...["Set menus", "Kids menu", "Business lunch"].map((name) => ({ name, group: "Menus" })),
 ];
 
 // Card label chips (existing restaurant tags are imported on top of these).
@@ -105,6 +134,12 @@ const DEFAULT_MOODS = [
   { name: "Romantic", icon: "heart-outline" },
   { name: "Trendy", icon: "flame-outline" },
   { name: "Quiet", icon: "moon-outline" },
+  // Filters "Atmosphere" (Notion #05; review tag pipeline Atmosphere tags).
+  { name: "Casual", icon: "cafe-outline" },
+  { name: "Cozy", icon: "bonfire-outline" },
+  { name: "Upscale", icon: "diamond-outline" },
+  { name: "Historic", icon: "library-outline" },
+  { name: "Lively", icon: "musical-notes-outline" },
 ];
 
 const DEFAULT_REPORT_REASONS = [
@@ -673,6 +708,7 @@ const LEGACY_SETTINGS = {
 export {
   DEFAULT_CUISINES,
   DEFAULT_FEATURES,
+  FEATURE_GROUPS,
   DEFAULT_TAGS,
   DEFAULT_DIETARY,
   DEFAULT_MOODS,

@@ -42,5 +42,8 @@ AuthRouter.post("/change-password", authenticate, writeRateLimiter, authControll
 AuthRouter.put("/profile", authenticate, writeRateLimiter, authController.updateProfile);
 AuthRouter.put("/avatar", authenticate, writeRateLimiter, authController.updateAvatar);
 AuthRouter.delete("/avatar", authenticate, authController.deleteAvatar);
+// Profile cover / background photo (multipart "cover").
+AuthRouter.put("/cover", authenticate, writeRateLimiter, authController.updateCover);
+AuthRouter.delete("/cover", authenticate, authController.deleteCover);
 
 export { AuthRouter };

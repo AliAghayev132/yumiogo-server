@@ -107,7 +107,7 @@ class DefaultTranslationsService {
         const wanted = {};
         const name = names[item.type]?.get(key(item.name));
         if (name) wanted.name = name;
-        const group = item.type === "reviewLabel" ? groups.get(key(item.group)) : null;
+        const group = item.type === "reviewLabel" || item.type === "feature" ? groups.get(key(item.group)) : null;
         if (group) wanted.group = group;
         return updateOp(item._id, fillSet(item.translations, wanted, "translations"));
       }),

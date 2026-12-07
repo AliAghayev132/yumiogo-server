@@ -69,7 +69,8 @@ import {
 
 // seededDefaults mark of the default az / ru texts — bump it when
 // constants/shared/catalogTranslations.js gains texts for existing defaults.
-const DEFAULT_TRANSLATIONS_MARK = "translations:v1";
+// Bumped when new default texts get translations (v2: Filters features / moods).
+const DEFAULT_TRANSLATIONS_MARK = "translations:v2";
 // seededDefaults mark of the menu search-key format (MenuItem.searchKey /
 // searchText, MenuCategory.searchKey) — bump it when that format changes so
 // every key is re-derived once on the next boot.
@@ -157,7 +158,8 @@ const toItem = (doc) => ({
   // Cuisines / dietary items curated for the onboarding preference page.
   ...(ONBOARDING_TYPES.includes(doc.type) ? { showInOnboarding: !!doc.showInOnboarding } : {}),
   // Review labels are grouped under a heading ("Good for", "What was wrong?").
-  ...(doc.type === "reviewLabel" ? { group: doc.group || "" } : {}),
+  // …and features under their Filters screen section ("" = Amenities).
+  ...(doc.type === "reviewLabel" || doc.type === "feature" ? { group: doc.group || "", groupKey: doc.group || "" } : {}),
   // English name — what restaurants store and filters take. `name` is
   // localized for the client's language (utils/translations), `key` never is.
   key: doc.name,
@@ -1271,6 +1273,24 @@ class CatalogService {
         docs.push({ type, slug, order, isActive: true, ...item });
       });
       await insertIgnoringDuplicates(Taxonomy, docs);
+    }
+
+    // Filters screen sections of the features seeded before they had one —
+    // once, and only while the admin left the item without a section.
+    marks.push("featureGroups:v1");
+    if (!seeded.has("featureGroups:v1")) {
+      await Taxonomy.bulkWrite(
+        DEFAULT_TAXONOMIES.feature
+          .filter((item) => item.group)
+          .map((item) => ({
+            updateOne: {
+              filter: { type: "feature", slug: EncryptionService.generateSlug(item.name), group: { $in: ["", null] } },
+              update: { $set: { group: item.group } },
+              timestamps: false,
+            },
+          })),
+        { ordered: false },
+      );
     }
 
     // Figma Home rail order — once, and only while the admin kept the old default order.

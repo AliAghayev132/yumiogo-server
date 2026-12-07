@@ -57,6 +57,7 @@ const toUserResponse = (user) => ({
   email: user.email,
   phone: user.phone,
   avatar: user.avatar,
+  coverImage: user.coverImage || null,
   city: user.city || "",
   bio: user.bio || "",
   isPrivate: !!user.isPrivate,
@@ -926,6 +927,51 @@ const updateAvatar = asyncHandler(async (req, res) => {
 });
 
 /**
+ * Update the profile cover / background photo (multipart "cover" file).
+ * PUT /api/auth/cover → { coverImage }
+ */
+const updateCover = asyncHandler(async (req, res) => {
+  const file = req.files?.cover;
+  if (!file || Array.isArray(file)) {
+    return fail(res, 400, "Cover image file is required", "COVER_REQUIRED");
+  }
+  if (!AVATAR_MIME.includes(file.mimetype)) {
+    return fail(res, 400, "Cover image must be a JPG, PNG, WEBP or GIF image", "COVER_TYPE");
+  }
+
+  const user = await User.findById(req.user._id);
+  if (!user) return fail(res, 404, "User not found", "USER_NOT_FOUND");
+
+  let savedFile;
+  try {
+    savedFile = await FileService.saveFile(file, `${uploadPaths.covers.replace("uploads/", "")}/${user._id}`);
+  } catch (error) {
+    return fail(res, 400, error.message || "Could not save the cover image", "COVER_INVALID");
+  }
+
+  if (user.coverImage) FileService.deleteFile(user.coverImage);
+  user.coverImage = savedFile.path;
+  await user.save();
+
+  res.json({ success: true, message: "Cover image updated", data: { coverImage: user.coverImage } });
+});
+
+/**
+ * Remove the profile cover photo.
+ * DELETE /api/auth/cover
+ */
+const deleteCover = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user._id);
+  if (!user) return fail(res, 404, "User not found", "USER_NOT_FOUND");
+  if (user.coverImage) {
+    FileService.deleteFile(user.coverImage);
+    user.coverImage = null;
+    await user.save();
+  }
+  res.json({ success: true, message: "Cover image removed", data: { coverImage: null } });
+});
+
+/**
  * Remove the current user's avatar.
  * DELETE /api/auth/avatar
  */
@@ -961,6 +1007,8 @@ export {
   resetPassword,
   updateProfile,
   updateAvatar,
+  updateCover,
+  deleteCover,
   deleteAvatar,
   toUserResponse,
 };

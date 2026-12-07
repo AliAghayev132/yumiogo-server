@@ -5,7 +5,7 @@ import { Restaurant, City, MenuCategory, MenuItem } from "#models";
 import { TAXONOMY_FIELD } from "#constants";
 
 // Services
-import { CatalogService, MenuService, PlatformService } from "#services";
+import { CatalogService, MenuService, PlatformService, RemoteImageService } from "#services";
 
 // Utils
 import { asyncHandler, escapeRegex } from "#utils";
@@ -24,7 +24,12 @@ import { categoryFields, itemFields } from "./adminMenuController.js";
  * restaurant form (pickEditable → Restaurant.save(): slug, search keys,
  * openNow, priceLevel) and the menu editor (categoryFields / itemFields, then
  * MenuService.syncRestaurant for popularDishes / menuItemCount). Images stay
- * the URLs given (nothing is downloaded). Nobody is notified.
+ * the URLs given unless `downloadImages` is true: then the imported rows'
+ * remote images are copied into our uploads/ storage (RemoteImageService).
+ * Nobody is notified.
+ *
+ *   POST /api/admin/restaurants/localize-images { ids? } copies the remote
+ *   images of every (or the given) restaurant afterwards.
  *
  * Matching (mode "upsert"): `slug` when given, else the exact
  * (case-insensitive) name in the same city among non-deleted restaurants.
@@ -293,6 +298,7 @@ const importRestaurants = asyncHandler(async (req, res) => {
   if (!MODES.includes(mode)) return fail(res, `mode must be one of ${MODES.join(", ")}`);
   const dryRun = toBool(req.body.dryRun, false);
   const strict = toBool(req.body.strict, true);
+  const downloadImages = toBool(req.body.downloadImages, false);
 
   const [settings, defaultCity, approvalRequired] = await Promise.all([
     CatalogService.getSettings(),
@@ -328,6 +334,13 @@ const importRestaurants = asyncHandler(async (req, res) => {
   }
   if (!dryRun) CatalogService.invalidateCounts();
 
+  // Copy the saved rows' remote images into our storage (failures keep the URL).
+  let images = null;
+  if (!dryRun && downloadImages) {
+    const ids = rows.filter((r) => r.id && r.action !== "error").map((r) => r.id);
+    images = ids.length ? await RemoteImageService.localizeAll({ ids }) : { restaurants: 0, copied: 0, failed: [] };
+  }
+
   const count = (action) => rows.filter((r) => r.action === action).length;
   const summary = {
     total: rows.length,
@@ -339,7 +352,7 @@ const importRestaurants = asyncHandler(async (req, res) => {
   res.json({
     success: true,
     message: dryRun ? "Import checked (nothing was saved)" : "Import finished",
-    data: { dryRun, mode, strict, summary, rows },
+    data: { dryRun, mode, strict, summary, rows, ...(images ? { images } : {}) },
   });
 });
 
@@ -507,4 +520,21 @@ const getImportTemplate = asyncHandler(async (req, res) => {
   });
 });
 
-export { importRestaurants, getImportTemplate };
+/**
+ * Copy restaurants' remote image URLs into our uploads/ storage.
+ * POST /api/admin/restaurants/localize-images { ids?: [restaurantId] }
+ * → { restaurants, copied, failed: [{ restaurant, url, error }] }
+ */
+const localizeImages = asyncHandler(async (req, res) => {
+  const ids = Array.isArray(req.body?.ids)
+    ? req.body.ids.filter((id) => typeof id === "string" && /^[a-f\d]{24}$/i.test(id))
+    : null;
+  const result = await RemoteImageService.localizeAll({ ids });
+  res.json({
+    success: true,
+    message: `${result.copied} image${result.copied === 1 ? "" : "s"} copied to the server`,
+    data: { ...result, failed: result.failed.slice(0, 200) },
+  });
+});
+
+export { importRestaurants, getImportTemplate, localizeImages };

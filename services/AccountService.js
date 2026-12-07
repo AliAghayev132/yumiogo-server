@@ -334,6 +334,7 @@ class AccountService {
 
     // 5) Avatar file (remote Google avatars are just URLs).
     if (user.avatar && !/^https?:\/\//i.test(user.avatar)) FileService.deleteFile(user.avatar);
+    if (user.coverImage) FileService.deleteFile(user.coverImage);
 
     // 6) Anonymise personal data; bump tokenVersion to log out everywhere.
     await User.updateOne(
@@ -349,6 +350,7 @@ class AccountService {
           password: null,
           phone: null,
           avatar: null,
+          coverImage: null,
           bio: "",
           city: "",
           isPrivate: true,

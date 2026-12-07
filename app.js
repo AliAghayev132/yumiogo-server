@@ -167,7 +167,7 @@ const setupMiddlewares = (app) => {
       code: "FILE_TOO_LARGE",
     }),
   });
-  app.use(["/api/uploads", "/api/auth/avatar"], authenticate, multipart, sanitizeInput);
+  app.use(["/api/uploads", "/api/auth/avatar", "/api/auth/cover"], authenticate, multipart, sanitizeInput);
   app.use(
     ["/api/admin/menu/uploads", "/api/admin/restaurants/:id/menu-photos"],
     authenticate,

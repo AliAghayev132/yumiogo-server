@@ -124,6 +124,14 @@ const taxonomyFields = (body, type) => {
   if (body.showInOnboarding !== undefined && ONBOARDING_TYPES.includes(type)) {
     fields.showInOnboarding = toBool(body.showInOnboarding);
   }
+  // Features only: the Filters screen section ("Amenities", "Crowd", "Parking",
+  // "Payments", "Menus"; empty = Amenities). Review labels set it through
+  // /admin/review-labels.
+  if (body.group !== undefined && type === "feature") {
+    const group = String(body.group ?? "").trim();
+    if (group.length > 40) return { error: "Group must be at most 40 characters" };
+    fields.group = group;
+  }
   const translationError = readTranslations(body, ["name", "description", "group"], fields, { maxLength: 300 });
   if (translationError) return { error: translationError };
 

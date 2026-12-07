@@ -19,6 +19,7 @@ export { RecommendationService } from "./RecommendationService.js";
 export { SearchHistoryService } from "./SearchHistoryService.js";
 export { GeocodeService } from "./GeocodeService.js";
 export { MenuService } from "./MenuService.js";
+export { RemoteImageService } from "./RemoteImageService.js";
 export { ReviewService } from "./ReviewService.js";
 export { UploadSweepService } from "./UploadSweepService.js";
 export { RestaurantFollowService } from "./RestaurantFollowService.js";

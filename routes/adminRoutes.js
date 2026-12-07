@@ -101,6 +101,8 @@ AdminRouter.get("/restaurants/export", adminController.exportRestaurants);
 // Bulk JSON import (dryRun validates only) — before "/restaurants/:id".
 AdminRouter.get("/restaurants/import/template", restaurantImport.getImportTemplate);
 AdminRouter.post("/restaurants/import", writeRateLimiter, restaurantImport.importRestaurants);
+// Copy remote image URLs into our uploads/ storage.
+AdminRouter.post("/restaurants/localize-images", writeRateLimiter, restaurantImport.localizeImages);
 AdminRouter.get("/restaurants/:id", restaurantId, adminController.getRestaurantAdmin);
 AdminRouter.get("/restaurants/:id/followers", restaurantId, adminController.listRestaurantFollowers);
 AdminRouter.post("/restaurants/:id/approve", restaurantId, writeRateLimiter, adminController.moderateRestaurant("approve"));

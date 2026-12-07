@@ -64,6 +64,11 @@ const userSchema = new Schema(
       type: String,
       default: null,
     },
+    // Profile cover / background photo ("uploads/covers/<userId>/...").
+    coverImage: {
+      type: String,
+      default: null,
+    },
     // City name from the admin City catalog ("Baku").
     city: {
       type: String,

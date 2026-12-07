@@ -37,7 +37,7 @@ import { PlatformService } from "./PlatformService.js";
  * catalog, content pages, onboarding, FAQs and Settings — unless
  * `includeCatalog`, which resets those to the defaults (CatalogService.ensureDefaults).
  *
- * Files: uploads/{avatars,reviews,restaurants,menus,posts} are emptied (plus
+ * Files: uploads/{avatars,covers,reviews,restaurants,menus,posts} are emptied (plus
  * uploads/{catalog,content} with includeCatalog); images shipped with the code
  * (uploads/catalog/defaults, uploads/restaurants/seed) and admins' own avatars stay.
  *
@@ -74,7 +74,7 @@ const CATALOG_MODELS = [
   ["counters", Counter],
 ];
 
-const APP_UPLOAD_DIRS = ["uploads/avatars", "uploads/reviews", "uploads/restaurants", "uploads/menus", "uploads/posts"];
+const APP_UPLOAD_DIRS = ["uploads/avatars", "uploads/covers", "uploads/reviews", "uploads/restaurants", "uploads/menus", "uploads/posts"];
 const CATALOG_UPLOAD_DIRS = ["uploads/catalog", "uploads/content"];
 // Shipped with the code — never deleted.
 const KEEP_DIRS = ["uploads/catalog/defaults", "uploads/restaurants/seed"];

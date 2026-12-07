@@ -203,6 +203,8 @@ const getProfile = asyncHandler(async (req, res) => {
   const data = {
     user: {
       ...publicUser(user),
+      // The profile header's cover photo (only on the full profile).
+      coverImage: user.coverImage || null,
       ...(rel.isMe
         ? {
             email: user.email,
